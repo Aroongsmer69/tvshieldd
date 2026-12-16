@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1330">
+<title>TV Shield</title>
+<style>
+:root{--ink:#0e1330;--panel:#181e4a;--line:#2a3170;--tx:#f4f2ff;--mut:#9aa0d0;--mint:#4df0c2;--amber:#ffc247;--red:#ff6b7a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--ink);color:var(--tx);font-family:"Avenir Next","Segoe UI",system-ui,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(86px + env(safe-area-inset-bottom));background:radial-gradient(120% 60% at 50% -10%,#232a73 0,transparent 60%),var(--ink)}
+main{max-width:480px;margin:0 auto;padding:18px 18px 0}
+h1{font-size:22px;margin:6px 0 18px;font-weight:600;letter-spacing:.2px}
+h2{font-size:15px;margin:26px 0 10px;font-weight:600;color:var(--mut)}
+.tab{display:none}.tab.on{display:block}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.hero{border-radius:26px;padding:22px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;gap:16px}
+.hero .n{font-size:40px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.hero small{display:block;color:var(--mut);margin-top:6px;font-size:14px}
+.sw{margin-left:auto;width:64px;height:38px;border-radius:20px;background:#3a4080;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:30px;height:30px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--mint)}.sw.on::after{transform:translateX(26px)}
+.dpad{margin:22px auto 8px;width:248px;height:248px;border-radius:50%;background:var(--panel);border:1px solid var(--line);position:relative}
+.dpad button{position:absolute;width:76px;height:76px;border-radius:50%;font-size:26px;color:var(--mut)}
+.dpad button:active{background:#2a3170;color:#fff}
+.dpad .u{top:6px;left:86px}.dpad .d{bottom:6px;left:86px}.dpad .l{left:6px;top:86px}.dpad .r{right:6px;top:86px}
+.dpad .ok{left:86px;top:86px;background:var(--mint);color:var(--ink);font-weight:700;font-size:18px}
+.dpad .ok:active{background:#8ff7d9;color:var(--ink)}
+.row{display:flex;gap:10px;justify-content:center;margin-top:10px}
+.pillbtn{padding:13px 26px;border-radius:30px;background:var(--panel);border:1px solid var(--line);font-size:16px}
+.pillbtn:active{background:#2a3170}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.app{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 6px;text-align:center;font-size:13px}
+.app i{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 8px;border-radius:14px;background:#2a3170;font-style:normal;font-size:20px;font-weight:700;color:var(--mint)}
+.app:active{background:#2a3170}
+.app b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.item{display:flex;align-items:center;gap:12px;padding:14px 16px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .t span{color:var(--mut);font-size:13px}
+.mini{padding:8px 14px;border-radius:16px;background:#2a3170;font-size:14px}
+.mini.go{background:var(--mint);color:var(--ink);font-weight:600}
+.item .sw{width:52px;height:32px}.item .sw::after{width:24px;height:24px}.item .sw.on::after{transform:translateX(20px)}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:14px 16px;border-radius:16px;border:1px solid var(--line);background:var(--panel);color:var(--tx);font:inherit;font-size:16px}
+textarea{width:100%;margin:10px 0;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0b0f26;color:var(--mint);font:12px/1.5 ui-monospace,Menlo,monospace;resize:none}
+input::placeholder{color:#6c74b8}
+.empty{padding:16px;color:var(--mut);font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#0b0f26;border-top:1px solid var(--line);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;padding:12px 0;border-radius:14px;color:var(--mut);font-size:15px}
+nav button.on{color:var(--ink);background:var(--mint);font-weight:700}
+#toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%) translateY(20px);background:#fff;color:var(--ink);padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="tab on" id="t-remote">
+  <h1>Remote</h1>
+  <div class="hero">
+    <div><div class="n" id="cnt">0</div><small id="sub">Ads and trackers blocked</small></div>
+    <button class="sw" id="power" data-a="power" aria-label="Turn protection on or off"></button>
+  </div>
+  <div class="list" id="netcard" style="margin-top:12px"></div>
+  <div class="dpad">
+    <button class="u" data-a="key" data-k="up" aria-label="Up">▲</button>
+    <button class="l" data-a="key" data-k="left" aria-label="Left">◀</button>
+    <button class="ok" data-a="key" data-k="ok">OK</button>
+    <button class="r" data-a="key" data-k="right" aria-label="Right">▶</button>
+    <button class="d" data-a="key" data-k="down" aria-label="Down">▼</button>
+  </div>
+  <div class="row"><button class="pillbtn" data-a="key" data-k="back">Back</button><button class="pillbtn" data-a="key" data-k="home">Home</button></div>
+  <h2>Your apps</h2>
+  <div class="apps" id="quick"></div>
+</section>
+
+<section class="tab" id="t-block">
+  <h1>Blocking</h1>
+  <div class="list" id="cats"></div>
+  <h2>Block a website</h2>
+  <form id="addf"><input id="dom" placeholder="example.com" autocapitalize="off" autocorrect="off" inputmode="url"><button class="mini go" type="submit">Block</button></form>
+  <h2>Blocked by you</h2>
+  <div class="list" id="custom"></div>
+  <h2>Just blocked</h2>
+  <div class="list" id="recent"></div>
+  <h2>Always allowed</h2>
+  <div class="list" id="allow"></div>
+  <h2>Devices that ignore your router</h2>
+  <div class="list"><div class="item" style="display:block">
+    <span style="color:var(--mut);font-size:13px">Some Chromecasts and smart TVs use their own DNS and skip the filter. If your router lets you add firewall rules, paste these there. Turn on “Protect the whole home” first.</span>
+    <textarea id="rules" readonly rows="7"></textarea>
+    <button class="mini go" data-a="copy">Copy</button>
+  </div></div>
+</section>
+
+<section class="tab" id="t-apps">
+  <h1>Apps on the home screen</h1>
+  <div class="list" id="applist"></div>
+</section>
+</main>
+
+<nav>
+  <button class="on" data-a="tab" data-t="remote">Remote</button>
+  <button data-a="tab" data-t="block">Blocking</button>
+  <button data-a="tab" data-t="apps">Apps</button>
+</nav>
+<div id="toast"></div>
+
+<script>
+const q=new URLSearchParams(location.search);
+const K=q.get('k')||(function(){try{return localStorage.getItem('k')}catch(e){return ''}})()||'';
+try{localStorage.setItem('k',K)}catch(e){}
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S=null,tt;
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+async function call(p,d){
+  try{const r=await fetch('/api/'+p,{method:'POST',headers:{'X-K':K},body:new URLSearchParams(d||{})});
+    const j=await r.json();if(!j.ok&&j.error)toast(j.error);return j}
+  catch(e){toast('Can’t reach the TV. Is your phone on the same Wi‑Fi?');return{ok:false}}
+}
+async function refresh(){const j=await call('state');if(j.ok){S=j;render()}}
+function list(el,rows,empty){el.innerHTML=rows.length?rows.join(''):'<div class="empty">'+empty+'</div>'}
+function render(){
+  $('#cnt').textContent=S.blocked.toLocaleString();
+  $('#power').classList.toggle('on',S.on);
+  $('#sub').textContent=S.on?'Ads and trackers blocked':'Protection is off';
+  const safe=S.net&&S.mode==='safe';
+  $('#netcard').innerHTML=`<div class="item"><div class="t"><b>Protect the whole home</b><span>${S.net?(safe?'Safe mode: filter restarting, internet still works':'Router DNS: '+esc(S.ip)+(S.ip6?'<br>IPv6 DNS: '+esc(S.ip6):'')):'Needs a rooted box. Turn on, then set your router’s DNS'}</span></div><button class="sw ${S.net?'on':''}" data-a="net" data-on="${S.net?0:1}" aria-label="Protect the whole home"></button></div>`;
+  if(S.ip&&S.ip!=='0.0.0.0'){const B=S.ip;const r=`# Router firewall: br0 on Asus Merlin, DD-WRT, Tomato. br-lan on OpenWrt.
+iptables -t nat -A PREROUTING -i br0 ! -s ${B} -p udp --dport 53 -j DNAT --to-destination ${B}:53
+iptables -t nat -A POSTROUTING -d ${B} -p udp --dport 53 -j MASQUERADE
+iptables -I FORWARD -i br0 -p tcp --dport 853 -j REJECT
+iptables -I FORWARD -i br0 -p udp --dport 853 -j REJECT`;if($('#rules').value!==r)$('#rules').value=r}
+  const pins=S.apps.filter(a=>a.pinned);
+  $('#quick').innerHTML=pins.map(a=>`<button class="app" data-a="launch" data-p="${esc(a.pkg)}"><i>${esc(a.label[0]||'?').toUpperCase()}</i><b>${esc(a.label)}</b></button>`).join('')||'<div class="empty">Choose apps in the Apps tab.</div>';
+  const cat=(id,name,desc)=>`<div class="item"><div class="t"><b>${name}</b><span>${desc}</span></div><button class="sw ${S.cats[id]?'on':''}" data-a="cat" data-id="${id}" data-on="${S.cats[id]?0:1}" aria-label="${name}"></button></div>`;
+  const upd=S.updating?'Updating…':(S.updated?'Updated '+new Date(S.updated).toLocaleDateString():'Not downloaded yet');
+  $('#cats').innerHTML=cat('ads','Ads and pop-ups','The most common ad networks')+cat('tv','Smart TV tracking','Stops your TV reporting what you watch')+
+    `<div class="item"><div class="t"><b>Big blocklist</b><span>${S.domains.toLocaleString()} sites · ${upd}</span></div><button class="mini" data-a="update">Refresh</button><button class="sw ${S.cats.big?'on':''}" data-a="cat" data-id="big" data-on="${S.cats.big?0:1}" aria-label="Big blocklist"></button></div>`;
+  list($('#custom'),S.custom.map(d=>`<div class="item"><div class="t"><b>${esc(d)}</b></div><button class="mini" data-a="unblock" data-d="${esc(d)}">Unblock</button></div>`),'Nothing yet. Add a website above.');
+  list($('#recent'),S.recent.map(d=>`<div class="item"><div class="t"><b>${esc(d)}</b><span>Something not working? Allow it.</span></div><button class="mini" data-a="allow" data-d="${esc(d)}">Allow</button></div>`),'Nothing blocked yet.');
+  list($('#allow'),S.allow.map(d=>`<div class="item"><div class="t"><b>${esc(d)}</b></div><button class="mini" data-a="unallow" data-d="${esc(d)}">Remove</button></div>`),'No exceptions.');
+  list($('#applist'),S.apps.map(a=>`<div class="item"><div class="t"><b>${esc(a.label)}</b></div><button class="mini" data-a="launch" data-p="${esc(a.pkg)}">Open</button><button class="sw ${a.pinned?'on':''}" data-a="pin" data-p="${esc(a.pkg)}" data-on="${a.pinned?0:1}" aria-label="Show ${esc(a.label)} on home screen"></button></div>`),'No apps found.');
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const d=b.dataset;
+  if(d.a==='tab'){document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.id==='t-'+d.t));document.querySelectorAll('nav button').forEach(n=>n.classList.toggle('on',n===b));return}
+  if(navigator.vibrate)navigator.vibrate(8);
+  if(d.a==='key')return call('key',{key:d.k});
+  if(d.a==='power'){await call('toggle',{on:S&&S.on?0:1})}
+  else if(d.a==='copy'){$('#rules').select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Select the text and copy it')}}
+  else if(d.a==='net'){await call('net',{on:d.on})}
+  else if(d.a==='cat'){await call('cat',{id:d.id,on:d.on})}
+  else if(d.a==='update'){await call('update');toast('Downloading the latest list…')}
+  else if(d.a==='unblock'){await call('unblock',{domain:d.d})}
+  else if(d.a==='allow'){await call('allow',{domain:d.d});toast('Allowed '+d.d)}
+  else if(d.a==='unallow'){await call('unallow',{domain:d.d})}
+  else if(d.a==='launch'){await call('launch',{pkg:d.p});toast('Opening on the TV')}
+  else if(d.a==='pin'){await call('pin',{pkg:d.p,on:d.on})}
+  setTimeout(refresh,250);
+});
+$('#addf').addEventListener('submit',async e=>{e.preventDefault();const v=$('#dom').value.trim();if(!v)return;const j=await call('block',{domain:v});if(j.ok){$('#dom').value='';toast('Blocked '+v)}refresh()});
+refresh();setInterval(refresh,2500);
+</script>
+</body>
+</html>
